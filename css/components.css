@@ -1,0 +1,743 @@
+/* ============================================================
+   Componentes — bloque activo, cola, hábitos, registro y ajustes
+   ============================================================ */
+
+/* ---------- Bloque activo ---------- */
+
+.block {
+  --accent: var(--slate);
+  --accent-hover: var(--slate-hover);
+  text-align: center;
+  padding: 28px 20px 20px;
+}
+
+.block[data-phase="short"],
+.block[data-phase="active"] {
+  --accent: var(--olive);
+  --accent-hover: var(--olive-hover);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.timer {
+  margin: 8px 0 16px;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(4rem, 20vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.block[data-status="paused"] .timer {
+  opacity: 0.6;
+}
+
+.progress {
+  height: 3px;
+  background: var(--card-2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.4s linear;
+}
+
+/* ---------- Tarea actual ---------- */
+
+.current-task {
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.current-task__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.current-task__name {
+  font-weight: 500;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Controles ---------- */
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  appearance: none;
+  background: var(--card-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: #343434;
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn:focus-visible,
+.link-btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
+
+/* ---------- Indicador del ciclo ---------- */
+
+.cycle {
+  list-style: none;
+  margin: 22px 0 12px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cycle__step {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.cycle__step[aria-current="step"] {
+  color: var(--text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- Botón de texto (Deshacer) ---------- */
+
+.link-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--text);
+}
+
+/* ---------- Cola de espera ---------- */
+
+.queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue__item {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  background: var(--card-2);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.queue__item + .queue__item {
+  margin-top: 6px;
+}
+
+.queue__item--current {
+  box-shadow: inset 3px 0 0 var(--slate);
+}
+
+.queue__item--empty {
+  display: block;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.queue__pos {
+  min-width: 1.6em;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.queue__text {
+  overflow-wrap: anywhere;
+}
+
+.queue__actions {
+  display: flex;
+  gap: 2px;
+}
+
+.queue__hint {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Botones pequeños de las tareas y los hábitos */
+
+.icon-btn {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: #343434;
+  color: var(--text);
+}
+
+.icon-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Círculo para completar: se rellena de verde oliva al pasar el cursor */
+
+.icon-btn--done {
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  color: transparent;
+}
+
+.icon-btn--done:hover:not(:disabled),
+.icon-btn--done:focus-visible {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: var(--text);
+}
+
+/* Formulario para añadir (tareas y hábitos) */
+
+.task-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.task-form__input {
+  flex: 1;
+  min-width: 0;
+  background: var(--card-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.task-form__input::placeholder {
+  color: var(--text-muted);
+}
+
+.task-form__input:focus-visible {
+  outline: 2px solid var(--slate-hover);
+  outline-offset: 0;
+}
+
+.task-form__input:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Micro-hábitos y racha ---------- */
+
+.card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card__head .card__title {
+  margin: 0;
+}
+
+.streak {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.habits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habits__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 12px;
+  background: var(--card-2);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.habits__item + .habits__item {
+  margin-top: 6px;
+}
+
+.habits__item--empty {
+  display: block;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.habits__label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.habits__text {
+  overflow-wrap: anywhere;
+}
+
+/* Tachado sutil al completar */
+.habits__item--done .habits__text {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Casilla (hábitos y descanso de hoy) */
+.habits__check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  display: inline-grid;
+  place-content: center;
+  background: transparent;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.habits__check:checked {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+
+.habits__check:checked::after {
+  content: "\2713";
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--text);
+}
+
+.habits__check:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
+
+.habits__check:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.habits__status {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Días de descanso fijos (se ven en Ajustes) ---------- */
+
+.rest__days-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.chip input:checked + span {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: var(--text);
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
+
+/* ---------- Marcador del día (bajo el temporizador) ---------- */
+
+.focus-marker {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Encabezado con dato a la derecha ---------- */
+
+.card__meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Registro ---------- */
+
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 8px 4px 12px;
+  background: var(--card-2);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.log__item + .log__item {
+  margin-top: 6px;
+}
+
+.log__item--empty {
+  display: block;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.log__mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--olive);
+  color: var(--text);
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+.log__time {
+  flex: none;
+  min-width: 2.9em;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.log__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.log__note {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Semana de 7 puntos ---------- */
+
+.week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.week__dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+/* Pendiente: punto tenue (vacío) */
+.week__day[data-state="open"] .week__dot::after,
+.week__day[data-state="none"] .week__dot::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #4a4a47;
+}
+
+/* Cumplido: relleno */
+.week__day[data-state="done"] .week__dot {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+
+/* Descanso: anillo */
+.week__day[data-state="rest"] .week__dot {
+  border-color: var(--olive-hover);
+}
+
+/* Futuro o antes del primer uso: apagado */
+.week__day[data-state="none"] .week__dot {
+  opacity: 0.45;
+}
+
+.week__name {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.week__day[data-today="true"] .week__name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- Ajustes ---------- */
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.setting + .setting,
+.setting + .setting__note {
+  border-top: 1px solid var(--border);
+}
+
+.setting__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.setting__name {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.setting__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.setting__note {
+  margin: 0;
+  padding-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.setting-block {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* Interruptor */
+
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.switch:checked {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+
+.switch:checked::after {
+  transform: translateX(16px);
+  background: var(--text);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
+
+/* Respaldo */
+
+.backup__intro {
+  margin-bottom: 12px;
+}
+
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.backup__status {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.backup__status + .backup {
+  margin-top: 10px;
+}
+
+.btn--accent {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+
+.btn--accent:hover:not(:disabled) {
+  background: var(--olive-hover);
+}
+
+/* ---------- Accesibilidad ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__bar,
+  .btn,
+  .icon-btn,
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}

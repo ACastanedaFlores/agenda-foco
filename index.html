@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#191919">
+    <meta name="description"
+        content="Agenda para ejecutar sin desgaste: bloques de 90 minutos, una tarea a la vez y micro-hábitos.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Foco">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>Agenda · Foco</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/views.css">
+</head>
+
+<body>
+    <main class="app">
+
+        <!-- ================= HOY ================= -->
+        <div class="view" id="view-today" data-view="today">
+            <h1 class="sr-only">Hoy</h1>
+
+            <!-- 1. BLOQUE ACTIVO -->
+            <section class="card block" id="active-block" data-phase="focus" data-status="idle"
+                aria-label="Bloque activo">
+                <p class="eyebrow" id="phase-label">Trabajo profundo</p>
+
+                <div class="timer" id="timer" role="timer" aria-live="off">90:00</div>
+
+                <div class="progress" aria-hidden="true">
+                    <div class="progress__bar" id="progress-bar"></div>
+                </div>
+
+                <p class="current-task">
+                    <span class="current-task__label" id="current-task-label">Tarea del bloque</span>
+                    <strong class="current-task__name" id="current-task">Sin tarea asignada</strong>
+                </p>
+
+                <p class="break-tip" id="break-tip" hidden></p>
+
+                <div class="intent" id="intent-box">
+                    <input class="task-form__input intent__input" id="intent-input" type="text" maxlength="80"
+                        placeholder="Intención del bloque (opcional)" aria-label="Intención del bloque (opcional)"
+                        autocomplete="off">
+                </div>
+                <p class="intent-shown" id="intent-shown" hidden></p>
+
+                <div class="controls">
+                    <button type="button" class="btn btn--primary" id="btn-start">Iniciar</button>
+                    <button type="button" class="btn" id="btn-pause" disabled>Pausar</button>
+                    <button type="button" class="btn" id="btn-reset" disabled>Reiniciar</button>
+                </div>
+
+                <div class="idea">
+                    <button type="button" class="link-btn" id="btn-idea" aria-expanded="false"
+                        aria-controls="idea-form">+ Idea</button>
+                    <form class="task-form idea__form" id="idea-form" autocomplete="off" hidden>
+                        <input class="task-form__input" id="idea-input" type="text" maxlength="120"
+                            placeholder="Anótala y sigue" aria-label="Nueva idea">
+                        <button type="submit" class="btn">Guardar</button>
+                    </form>
+                </div>
+
+                <ol class="cycle" id="cycle" aria-label="Ciclo ultradiano">
+                    <li class="cycle__step" data-phase="focus">Profundo · 90</li>
+                    <li class="cycle__step" data-phase="short">Corto · 10</li>
+                    <li class="cycle__step" data-phase="active">Activo · 20</li>
+                </ol>
+
+                <p class="day-marker" id="day-marker" hidden></p>
+                <p class="day-enough" id="day-enough" hidden>Suficiente por hoy. Lo demás es opcional.</p>
+            </section>
+
+            <!-- 2. COLA DE ESPERA -->
+            <section class="card" id="queue" aria-label="Cola de espera">
+                <h2 class="card__title">En fila</h2>
+                <ol class="queue" id="queue-list"></ol>
+                <p class="queue__hint" id="queue-hint" hidden>Fila completa. Termina una tarea para añadir otra.</p>
+                <form class="task-form" id="task-form" autocomplete="off">
+                    <input class="task-form__input" id="task-input" type="text" maxlength="80"
+                        placeholder="Nueva tarea…" aria-label="Nueva tarea">
+                    <button type="submit" class="btn" id="task-add">Añadir</button>
+                </form>
+            </section>
+
+            <!-- 3. MICRO-HÁBITOS Y RACHA -->
+            <section class="card" id="habits" aria-label="Micro-hábitos del día">
+                <div class="card__head">
+                    <h2 class="card__title">Hábitos de hoy</h2>
+                    <p class="streak" id="streak">Sin racha todavía</p>
+                </div>
+
+                <p class="identity" id="identity" hidden></p>
+
+                <ul class="habits" id="habits-list"></ul>
+                <p class="habits__status" id="habits-status" hidden></p>
+
+                <form class="task-form habit-form" id="habit-form" autocomplete="off">
+                    <input class="task-form__input" id="habit-input" type="text" maxlength="60"
+                        placeholder="Nuevo hábito…" aria-label="Nuevo hábito">
+                    <button type="submit" class="btn" id="habit-add">Añadir</button>
+                    <details class="habit-more" id="habit-more">
+                        <summary>Señal y versión mínima</summary>
+                        <input class="task-form__input" id="habit-cue" type="text" maxlength="60"
+                            placeholder="Después de… (ej. tomar café)" aria-label="Señal: después de">
+                        <input class="task-form__input" id="habit-min" type="text" maxlength="60"
+                            placeholder="Versión de 2 minutos (ej. leer una página)"
+                            aria-label="Versión mínima de 2 minutos">
+                    </details>
+                </form>
+            </section>
+        </div>
+
+        <!-- ================= REGISTRO ================= -->
+        <div class="view" id="view-log" data-view="log" hidden>
+            <h1 class="sr-only">Registro</h1>
+
+            <section class="card closing" id="closing" aria-label="Cierre del día">
+                <h2 class="card__title">Cierre del día</h2>
+
+                <div id="closing-idle">
+                    <p class="closing__intro">Termina el día con la cabeza vacía: repasa lo hecho, elige tu mañana y vacía la bandeja.</p>
+                    <button type="button" class="btn btn--primary" id="closing-start">Cerrar el día</button>
+                </div>
+
+                <div id="closing-done" hidden>
+                    <p class="closing__complete" id="closing-done-text" tabindex="-1">
+                        <span class="completed__check" aria-hidden="true">✓</span>
+                        Cierre completo
+                        <span class="completed__time" id="closing-time"></span>
+                    </p>
+                    <button type="button" class="link-btn" id="closing-reopen">Abrir de nuevo</button>
+                </div>
+
+                <div id="closing-flow" hidden>
+                    <p class="closing__step" id="closing-step-label" tabindex="-1"></p>
+
+                    <div id="closing-step-1" hidden>
+                        <ul class="closing__stats" id="closing-stats"></ul>
+                        <p class="closing__heading">Hecho</p>
+                        <ul class="closing__list" id="closing-done-list"></ul>
+                        <p class="closing__heading">Pendiente</p>
+                        <ul class="closing__list" id="closing-pending-list"></ul>
+                    </div>
+
+                    <div id="closing-step-2" hidden>
+                        <p class="closing__intro">Elige tus 3 de mañana. La de arriba será tu 1º.</p>
+                        <ol class="closing__list" id="closing-queue"></ol>
+                        <p class="hint" id="closing-queue-hint" hidden>Fila completa. Quita una para añadir otra.</p>
+                        <form class="task-form" id="closing-form" autocomplete="off">
+                            <input class="task-form__input" id="closing-input" type="text" maxlength="80"
+                                placeholder="Añadir tarea para mañana…" aria-label="Añadir tarea para mañana">
+                            <button type="submit" class="btn" id="closing-add">Añadir</button>
+                        </form>
+                    </div>
+
+                    <div id="closing-step-3" hidden>
+                        <p class="closing__intro">Vacía la bandeja: cada idea pasa a la fila o se descarta.</p>
+                        <ul class="closing__list" id="closing-ideas"></ul>
+                        <p class="hint" id="closing-ideas-hint" hidden>Fila completa. Libera un lugar en el paso anterior.</p>
+                    </div>
+
+                    <div class="controls controls--left closing__nav">
+                        <button type="button" class="btn" id="closing-back">Atrás</button>
+                        <button type="button" class="btn btn--primary" id="closing-next">Siguiente</button>
+                        <button type="button" class="btn btn--primary" id="closing-finish">Cerrar el día</button>
+                        <button type="button" class="link-btn" id="closing-cancel">Cancelar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" aria-label="Completadas hoy">
+                <h2 class="card__title">Completadas hoy</h2>
+                <ul class="completed" id="completed-list"></ul>
+                <p class="hint" id="completed-hint" hidden>Fila completa. Libera un lugar para deshacer.</p>
+            </section>
+
+            <section class="card" aria-label="Bandeja de ideas">
+                <h2 class="card__title">Bandeja de ideas</h2>
+                <ul class="ideas" id="ideas-list"></ul>
+                <p class="hint">Anótalas durante el bloque con "+ Idea" y revísalas con calma después.</p>
+            </section>
+
+            <section class="card" aria-label="Bloques de enfoque de hoy">
+                <h2 class="card__title">Bloques de enfoque</h2>
+                <p class="log-summary" id="log-today">Hoy: ningún bloque todavía</p>
+                <p class="day-enough day-enough--left" id="log-enough" hidden>Suficiente por hoy. Lo demás es opcional.</p>
+            </section>
+
+            <details class="card weekly" id="weekly">
+                <summary class="card__title">Revisión semanal</summary>
+                <p class="weekly__range" id="weekly-range"></p>
+                <ul class="weekly__stats" id="weekly-stats"></ul>
+                <p class="weekly__prev" id="weekly-prev" hidden></p>
+                <form class="weekly__form" id="weekly-form" autocomplete="off">
+                    <label class="identity-field" for="weekly-input">Una cosa para ajustar la próxima semana</label>
+                    <div class="task-form">
+                        <input class="task-form__input" id="weekly-input" type="text" maxlength="120"
+                            placeholder="Escríbela en una línea">
+                        <button type="submit" class="btn">Guardar</button>
+                    </div>
+                </form>
+                <p class="hint" id="weekly-status" role="status" aria-live="polite"></p>
+            </details>
+
+            <section class="card" aria-label="Esta semana">
+                <div class="card__head">
+                    <h2 class="card__title">Esta semana</h2>
+                    <p class="streak" id="week-total"></p>
+                </div>
+                <ol class="week" id="week"></ol>
+            </section>
+        </div>
+
+        <!-- ================= AJUSTES ================= -->
+        <div class="view settings" id="view-settings" data-view="settings" hidden>
+            <h1 class="sr-only">Ajustes</h1>
+
+            <section class="card" aria-label="Sonido">
+                <h2 class="card__title">Sonido</h2>
+                <label class="setting">
+                    <span>Melodía al cambiar de fase</span>
+                    <input type="checkbox" class="switch" id="sound-switch" role="switch" checked>
+                </label>
+                <label class="setting setting--spaced">
+                    <span>Sonido suave al marcar un hábito</span>
+                    <input type="checkbox" class="switch" id="habit-sound-switch" role="switch">
+                </label>
+            </section>
+
+            <section class="card" aria-label="Identidad">
+                <h2 class="card__title">Identidad</h2>
+                <label class="identity-field" for="identity-input">Soy alguien que…</label>
+                <input class="task-form__input" id="identity-input" type="text" maxlength="60"
+                    placeholder="lee cada día" autocomplete="off">
+                <p class="hint">Cada hábito que marcas es un voto por esta frase. Se muestra en tus hábitos de hoy.</p>
+            </section>
+
+            <section class="card" aria-label="Pantalla">
+                <h2 class="card__title">Pantalla</h2>
+                <label class="setting">
+                    <span>Mantener encendida durante el bloque</span>
+                    <input type="checkbox" class="switch" id="awake-switch" role="switch" checked>
+                </label>
+                <p class="hint" id="awake-hint"></p>
+            </section>
+
+            <section class="card" aria-label="Descanso">
+                <h2 class="card__title">Descanso</h2>
+                <div class="rest">
+                    <label class="rest__toggle">
+                        <input type="checkbox" class="habits__check" id="rest-today">
+                        <span id="rest-today-label">Hoy descanso</span>
+                    </label>
+                    <details class="rest__days" open>
+                        <summary>Días de descanso fijos</summary>
+                        <div class="rest__days-list" id="rest-days"></div>
+                    </details>
+                </div>
+                <p class="hint">Un día de descanso cuenta como cumplido y mantiene tu racha.</p>
+            </section>
+
+            <section class="card backup" aria-label="Respaldo">
+                <h2 class="card__title">Respaldo</h2>
+                <p class="hint hint--first">Tus datos viven solo en este dispositivo. Guarda una copia para
+                    conservarlos o pasarlos a otro.</p>
+                <div class="controls controls--left">
+                    <button type="button" class="btn" id="btn-export">Exportar respaldo</button>
+                    <button type="button" class="btn" id="btn-import">Importar respaldo</button>
+                </div>
+                <input type="file" id="import-file" accept="application/json,.json" hidden>
+
+                <div class="backup__confirm" id="import-confirm" hidden>
+                    <p id="import-summary"></p>
+                    <div class="controls controls--left">
+                        <button type="button" class="btn btn--primary" id="import-apply">Reemplazar mis datos</button>
+                        <button type="button" class="btn" id="import-cancel">Cancelar</button>
+                    </div>
+                </div>
+
+                <p class="hint" id="backup-status" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Aviso breve (completada, eliminada) con opción de deshacer -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span id="toast-text"></span>
+        <button type="button" class="link-btn" id="toast-action" hidden></button>
+    </div>
+
+    <!-- Barra inferior -->
+    <nav class="tabbar" id="tabbar" aria-label="Secciones">
+        <div class="tabbar__inner">
+            <button type="button" class="tabbar__btn" data-view="today" aria-current="page">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M18.4 6.6A8 8 0 1 0 20 12" />
+                    <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Hoy</span>
+            </button>
+            <button type="button" class="tabbar__btn" data-view="log">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 7h14M5 12h14M5 17h9" />
+                </svg>
+                <span>Registro</span>
+            </button>
+            <button type="button" class="tabbar__btn" data-view="settings">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 8h9M17 8h3M4 16h3M11 16h9" />
+                    <circle cx="15" cy="8" r="2" />
+                    <circle cx="9" cy="16" r="2" />
+                </svg>
+                <span>Ajustes</span>
+            </button>
+        </div>
+    </nav>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
